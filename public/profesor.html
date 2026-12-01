@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel del Profesor</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Panel del Profesor</h1>
+    <button id="logout" class="ghost hidden">Cerrar sesión</button>
+  </header>
+  <main>
+    <!-- Login -->
+    <div id="login" class="card small hidden">
+      <h2>Iniciar sesión</h2>
+      <form id="loginForm">
+        <label for="usuario">Usuario</label>
+        <input id="usuario" required autocomplete="username">
+        <label for="clave">Contraseña</label>
+        <input id="clave" type="password" required autocomplete="current-password">
+        <button class="full" type="submit">Entrar</button>
+      </form>
+      <div id="loginMsg" class="msg error"></div>
+    </div>
+
+    <!-- Lista -->
+    <div id="panel" class="card hidden">
+      <div class="toolbar">
+        <h2 style="margin:0">Lista de asistencia (<span id="total">0</span>)</h2>
+        <div>
+          <button id="refresh">Actualizar</button>
+          <a class="btn" href="/api/excel">Descargar Excel</a>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>N°</th><th>Correo electrónico</th><th>Fecha</th><th>Hora</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    function show(isAdmin) {
+      $('login').classList.toggle('hidden', isAdmin);
+      $('panel').classList.toggle('hidden', !isAdmin);
+      $('logout').classList.toggle('hidden', !isAdmin);
+      if (isAdmin) loadList();
+    }
+
+    async function loadList() {
+      const r = await fetch('/api/lista');
+      if (r.status === 401) return show(false);
+      const rows = await r.json();
+      $('total').textContent = rows.length;
+      $('tbody').innerHTML = rows.length
+        ? rows.map((x, i) => `<tr><td>${rows.length - i}</td><td>${esc(x.email)}</td><td>${x.fecha}</td><td>${x.hora}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="empty">Aún no hay registros</td></tr>';
+    }
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('loginMsg').textContent = '';
+      const r = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuario: $('usuario').value, clave: $('clave').value }),
+      });
+      if (r.ok) { $('loginForm').reset(); show(true); }
+      else $('loginMsg').textContent = (await r.json()).error;
+    });
+
+    $('logout').addEventListener('click', async () => { await fetch('/api/logout', { method: 'POST' }); show(false); });
+    $('refresh').addEventListener('click', loadList);
+
+    fetch('/api/session').then(r => r.json()).then(d => show(d.admin));
+  </script>
+</body>
+</html>
