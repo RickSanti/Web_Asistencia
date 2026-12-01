@@ -20,5 +20,5 @@ Si se despliega en un hosting con disco efímero, montar un disco persistente en
 |---|---|
 | `PORT` | 3000 |
 | `ADMIN_USER` / `ADMIN_PASS` | admin / admin |
-| `APP_TZ` | zona horaria del servidor (ej. `America/Lima`) |
+| `APP_TZ` | `America/Lima` (UTC-5, igual que Quito) |
 | `SESSION_SECRET` | valor de desarrollo — cambiar en producción |

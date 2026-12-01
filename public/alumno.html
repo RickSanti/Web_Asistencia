@@ -34,7 +34,7 @@
         const data = await r.json();
         if (!r.ok) throw new Error(data.error || 'Error');
         msg.className = 'msg ok';
-        msg.textContent = `¡Asistencia registrada a las ${data.hora}!`;
+        msg.textContent = `¡Asistencia registrada el ${data.fecha}!`;
         form.reset();
       } catch (err) {
         msg.className = 'msg error';

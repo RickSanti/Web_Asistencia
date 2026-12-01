@@ -36,7 +36,7 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>N°</th><th>Correo electrónico</th><th>Fecha</th><th>Hora</th></tr></thead>
+          <thead><tr><th>N°</th><th>Correo electrónico</th><th>Fecha y hora</th></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
@@ -59,8 +59,8 @@
       const rows = await r.json();
       $('total').textContent = rows.length;
       $('tbody').innerHTML = rows.length
-        ? rows.map((x, i) => `<tr><td>${rows.length - i}</td><td>${esc(x.email)}</td><td>${x.fecha}</td><td>${x.hora}</td></tr>`).join('')
-        : '<tr><td colspan="4" class="empty">Aún no hay registros</td></tr>';
+        ? rows.map((x, i) => `<tr><td>${rows.length - i}</td><td>${esc(x.email)}</td><td>${x.fecha}</td></tr>`).join('')
+        : '<tr><td colspan="3" class="empty">Aún no hay registros</td></tr>';
     }
 
     $('loginForm').addEventListener('submit', async (e) => {
