@@ -1,24 +1,35 @@
 # Web Asistencia
 
-Formulario de asistencia simple (Node.js + Express).
+Formulario de asistencia simple (Node.js + Express + PostgreSQL/Neon).
 
-- **Alumnos:** `/alumno` — registran su correo; se guarda fecha y hora.
-- **Profesor:** `/profesor` — login (admin / admin), lista con hora y descarga en Excel.
+- **Alumnos:** `/alumno` — registran su correo; se guarda fecha y hora (DD-MM-YYYY HH:MM:SS, hora de Quito/Lima).
+- **Profesor:** `/profesor` — login, lista de asistencia y descarga en Excel.
 
-## Uso
+## Despliegue: Neon + Render
+
+1. **Neon** (https://neon.tech): crea un proyecto → copia la *connection string*
+   (`postgresql://usuario:clave@ep-xxx.neon.tech/neondb?sslmode=require`).
+   La tabla se crea sola al arrancar la app.
+2. **Render** (https://render.com): *New → Blueprint* → conecta este repositorio (rama con `render.yaml`).
+   Render pedirá:
+   - `DATABASE_URL`: la cadena de Neon.
+   - `ADMIN_PASS`: contraseña del profesor.
+3. Al terminar, Render te da la URL: `https://<nombre>.onrender.com/alumno` y `/profesor`.
+
+> El plan gratis de Render duerme el servidor tras ~15 min sin uso; el primer acceso tarda ~50 s.
+> Abre `/alumno` un minuto antes de clase.
+
+## Uso local
 ```bash
 npm install
-npm start          # http://localhost:3000
+DATABASE_URL=postgresql://... npm start     # http://localhost:3000
 ```
 
-## Persistencia
-Los registros se guardan en `data/asistencia.json` y sobreviven reinicios del servidor.
-Si se despliega en un hosting con disco efímero, montar un disco persistente en `data/`.
-
-## Variables de entorno (opcionales)
+## Variables de entorno
 | Variable | Por defecto |
 |---|---|
+| `DATABASE_URL` | **obligatoria** |
 | `PORT` | 3000 |
 | `ADMIN_USER` / `ADMIN_PASS` | admin / admin |
 | `APP_TZ` | `America/Lima` (UTC-5, igual que Quito) |
-| `SESSION_SECRET` | valor de desarrollo — cambiar en producción |
+| `SESSION_SECRET` | valor de desarrollo — Render lo genera solo |

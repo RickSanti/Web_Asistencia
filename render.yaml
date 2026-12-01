@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: web-asistencia
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false        # Render la pedirá al crear: pega la cadena de conexión de Neon
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASS
+        sync: false        # Render la pedirá al crear: elige una contraseña segura
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: APP_TZ
+        value: America/Lima

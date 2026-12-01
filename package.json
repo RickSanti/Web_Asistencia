@@ -19,8 +19,12 @@
   },
   "homepage": "https://github.com/RickSanti/Web_Asistencia#readme",
   "dependencies": {
+    "cookie-session": "^2.1.1",
     "exceljs": "^4.4.0",
     "express": "^5.3.0",
-    "express-session": "^1.19.0"
+    "pg": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
